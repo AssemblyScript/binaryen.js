@@ -1,6 +1,7 @@
 # yaml-language-server: $schema=https://json.schemastore.org/github-workflow.json
 name: Build
 on:
+  workflow_dispatch:
   schedule:
   - cron: '0 0 * * *'
   push:
@@ -121,7 +122,7 @@ jobs:
           "./bin/$tool" --help
         done
     - name: "Push changes to GitHub"
-      if: github.event_name == 'schedule' && matrix.emsdk == 'tot'
+      if: (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && matrix.emsdk == 'tot'
       run: |
         git add ./binaryen ./index.js ./bin/*
         npm version $VERSION --no-git-tag-version --force
@@ -138,7 +139,7 @@ jobs:
         git tag "v$VERSION"
         git push -u origin "v$VERSION"
     - name: "Publish to npm"
-      if: github.event_name == 'schedule' && matrix.emsdk == 'tot'
+      if: (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && matrix.emsdk == 'tot'
       run: |
         if [ $RELEASE ]; then
           echo "Publishing release ..."
