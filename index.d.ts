@@ -1,45 +1,56 @@
 declare namespace binaryen {
 
   type Type = number;
-  type PackedType = number;
+
+  const Type: {
+    readonly none: Type;
+    readonly i32: Type;
+    readonly i64: Type;
+    readonly f32: Type;
+    readonly f64: Type;
+    readonly v128: Type;
+    readonly funcref: Type;
+    readonly externref: Type;
+    readonly anyref: Type;
+    readonly eqref: Type;
+    readonly i31ref: Type;
+    readonly structref: Type;
+    readonly arrayref: Type;
+    readonly stringref: Type;
+    readonly nullref: Type;
+    readonly nullexternref: Type;
+    readonly nullfuncref: Type;
+    readonly exnref: Type;
+    readonly nullexnref: Type;
+    readonly unreachable: Type;
+    readonly auto: Type;
+  };
+
   type HeapType = number;
 
-  const none: Type;
-  const auto: Type;
-  const unreachable: Type;
+  const HeapType: {
+    readonly func: HeapType;
+    readonly extern: HeapType;
+    readonly any: HeapType;
+    readonly eq: HeapType;
+    readonly i31: HeapType;
+    readonly struct: HeapType;
+    readonly array: HeapType;
+    readonly string: HeapType;
+    readonly none: HeapType;
+    readonly noextern: HeapType;
+    readonly nofunc: HeapType;
+    readonly exn: HeapType;
+    readonly noexn: HeapType;
+  };
 
-  const i32: Type;
-  const i64: Type;
-  const f32: Type;
-  const f64: Type;
-  const v128: Type;
+  type PackedType = number;
 
-  const funcref: Type;
-  const externref: Type;
-  const anyref: Type;
-  const eqref: Type;
-  const i31ref: Type;
-  const structref: Type;
-  const arrayref: Type;
-  const stringref: Type;
-  const nullref: Type;
-  const nullexternref: Type;
-  const nullfuncref: Type;
-
-  const ext: HeapType;
-  const func: HeapType;
-  const any: HeapType;
-  const eq: HeapType;
-  const i31: HeapType;
-  const struct: HeapType;
-  const array: HeapType;
-  const string: HeapType;
-  const noext: HeapType;
-  const nofunc: HeapType;
-
-  const i8: PackedType;
-  const i16: PackedType;
-  const notPacked: PackedType;
+  const PackedType: {
+    readonly notPacked: PackedType;
+    readonly i8: PackedType;
+    readonly i16: PackedType;
+  };
 
   function createType(types: readonly Type[]): Type;
   function expandType(type: Type): Type[];
@@ -1781,7 +1792,7 @@ declare namespace binaryen {
       pop(): ExpressionRef;
     };
     ref: {
-      null(type: Type): ExpressionRef;
+      null(heapType: HeapType): ExpressionRef;
       is_null(value: ExpressionRef): ExpressionRef;
       as_non_null(value: ExpressionRef): ExpressionRef;
       func(name: string, type: Type): ExpressionRef;

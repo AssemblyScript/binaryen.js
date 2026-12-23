@@ -17,19 +17,21 @@ $> npm install binaryen
 ```js
 import binaryen from "binaryen";
 
+const { i32 } = binaryen.Type;
+
 // Create a module with a single function
 var myModule = new binaryen.Module();
 
-myModule.addFunction("add", binaryen.createType([ binaryen.i32, binaryen.i32 ]), binaryen.i32, [ binaryen.i32 ],
+myModule.addFunction("add", binaryen.createType([ i32, i32 ]), i32, [ i32 ],
   myModule.block(null, [
     myModule.local.set(2,
       myModule.i32.add(
-        myModule.local.get(0, binaryen.i32),
-        myModule.local.get(1, binaryen.i32)
+        myModule.local.get(0, i32),
+        myModule.local.get(1, i32)
       )
     ),
     myModule.return(
-      myModule.local.get(2, binaryen.i32)
+      myModule.local.get(2, i32)
     )
   ])
 );
@@ -119,49 +121,49 @@ API
 
 ### Types
 
- * **none**: `Type`<br />
+ * Type.**none**: `Type`<br />
    The none type, e.g., `void`.
 
- * **i32**: `Type`<br />
+ * Type.**i32**: `Type`<br />
    32-bit integer type.
 
- * **i64**: `Type`<br />
+ * Type.**i64**: `Type`<br />
    64-bit integer type.
 
- * **f32**: `Type`<br />
+ * Type.**f32**: `Type`<br />
    32-bit float type.
 
- * **f64**: `Type`<br />
+ * Type.**f64**: `Type`<br />
    64-bit float (double) type.
 
- * **v128**: `Type`<br />
+ * Type.**v128**: `Type`<br />
    128-bit vector type. 🦄
 
- * **funcref**: `Type`<br />
+ * Type.**funcref**: `Type`<br />
    A function reference. 🦄
 
- * **externref**: `Type`<br />
+ * Type.**externref**: `Type`<br />
    An external (host) reference. 🦄
 
- * **anyref**: `Type`<br />
+ * Type.**anyref**: `Type`<br />
   Any (top type) reference. 🦄
 
- * **eqref**: `Type`<br />
+ * Type.**eqref**: `Type`<br />
   Equal reference.  🦄
 
- * **i31ref**: `Type`<br />
+ * Type.**i31ref**: `Type`<br />
   i31 reference.  🦄
 
- * **structref**: `Type`<br />
+ * Type.**structref**: `Type`<br />
   Structure reference.  🦄
 
- * **stringref**: `Type`<br />
+ * Type.**stringref**: `Type`<br />
   String reference.  🦄
 
- * **unreachable**: `Type`<br />
+ * Type.**unreachable**: `Type`<br />
    Special type indicating unreachable code when obtaining information about an expression.
 
- * **auto**: `Type`<br />
+ * Type.**auto**: `Type`<br />
    Special type used in **Module#block** exclusively. Lets the API figure out a block's result type automatically.
 
  * **createType**(types: `Type[]`): `Type`<br />
@@ -1061,7 +1063,7 @@ Note that these are pseudo instructions enabling Binaryen to reason about multip
 
 #### [Reference types operations](https://github.com/WebAssembly/reference-types/blob/master/proposals/reference-types/Overview.md) 🦄
 
-* Module#ref.**null**(type: `Type`): `ExpressionRef`
+* Module#ref.**null**(heapType: `HeapType`): `ExpressionRef`
 * Module#ref.**is_null**(value: `ExpressionRef`): `ExpressionRef`
 * Module#ref.**as_non_null**(value: `ExpressionRef`): `ExpressionRef`
 * Module#ref.**func**(name: `string`, type: `Type`): `ExpressionRef`

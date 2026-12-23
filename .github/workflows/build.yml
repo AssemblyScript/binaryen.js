@@ -67,6 +67,10 @@ jobs:
         if [[ $VERSION != *nightly* ]]; then
           echo "Building release v$VERSION ...";
           TAG=`node scripts/version tag`
+          # Include the wasm-opt link fix (WebAssembly/binaryen#9457).
+          if [[ $TAG == version_134 ]]; then
+            TAG=e5fd1a39089458130c3b110608627b9577169228
+          fi
           echo "Resetting to $TAG ..."
           cd ./binaryen
           git reset --hard "$TAG"
