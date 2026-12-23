@@ -7,57 +7,22 @@ import { fileURLToPath } from 'url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-var src = {
-  git: simpleGit(__dirname + "/../binaryen"),
-  filter: tag => {
-    var match = /^version_(\d+)$/.exec(tag); // see: https://github.com/WebAssembly/binaryen/issues/1156
-    return match ? {
-      tag: tag,
-      version: match[1] + ".0.0",
-    } : null;
-  }
-};
-
-var dst = {
-  git: simpleGit(__dirname + "/.."),
-  filter: tag => {
-    var match = /^v(\d+\.\d+\.\d+)(?:\-|$)/.exec(tag);
-    return match ? {
-      tag: tag,
-      version: match[1]
-    } : null;
-  }
-};
-
-function latest(repo) {
-  return new Promise((resolve, reject) => {
-    repo.git.tags({ "--sort": "-committerdate" }, (err, tags) => {
-      if (err) return reject(err);
-      for (var i = 0; i < tags.all.length; ++i) {
-        var result = repo.filter(tags.all[i]);
-        if (result !== null) {
-          repo.tag = result.tag;
-          repo.version = result.version;
-          return resolve();
-        };
-      }
-      return reject(Error("no matching tags: " + tags.all.join(", ")));
-    });
-  }).catch(err => {
-    console.error(err.stack);
-    process.exit(1);
-  });
-}
+const src = simpleGit(__dirname + "/../binaryen");
+const tags = await src.tags({ "--sort": "-committerdate" });
+const tag = tags.all.find(tag => /^version_\d+$/.test(tag)); // see: https://github.com/WebAssembly/binaryen/issues/1156
+if (!tag) throw Error("No matching Binaryen tag");
 
 if (process.argv[2] === "tag") {
-  latest(src).then(() => console.log(src.tag));
+  console.log(tag);
 } else {
-  latest(src).then(() => {
-    latest(dst).then(() => {
-      if (semver.gt(src.version, dst.version))
-        console.log(src.version);
-      else
-        console.log(src.version + "-nightly." + dateFormat(Date.UTC(), "yyyymmdd"));
-    });
-  });
+  const dst = simpleGit(__dirname + "/..");
+  const refs = await dst.listRemote(["--tags", "--refs", "--sort=-version:refname", "origin", "refs/tags/v*"]);
+  const latest = /\trefs\/tags\/v(\d+\.\d+\.\d+)(?:-|$)/m.exec(refs);
+  if (!latest) throw Error("No matching binaryen.js tag");
+
+  const version = tag.slice("version_".length) + ".0.0";
+  if (semver.gt(version, latest[1]))
+    console.log(version);
+  else
+    console.log(version + "-nightly." + dateFormat(Date.UTC(), "yyyymmdd"));
 }
