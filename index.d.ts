@@ -1,52 +1,63 @@
 declare namespace binaryen {
 
   type Type = number;
-  type PackedType = number;
+
+  const Type: {
+    readonly none: Type;
+    readonly i32: Type;
+    readonly i64: Type;
+    readonly f32: Type;
+    readonly f64: Type;
+    readonly v128: Type;
+    readonly funcref: Type;
+    readonly externref: Type;
+    readonly anyref: Type;
+    readonly eqref: Type;
+    readonly i31ref: Type;
+    readonly structref: Type;
+    readonly arrayref: Type;
+    readonly stringref: Type;
+    readonly nullref: Type;
+    readonly nullexternref: Type;
+    readonly nullfuncref: Type;
+    readonly exnref: Type;
+    readonly nullexnref: Type;
+    readonly unreachable: Type;
+    readonly auto: Type;
+  };
+
   type HeapType = number;
 
-  const none: Type;
-  const auto: Type;
-  const unreachable: Type;
+  const HeapType: {
+    readonly func: HeapType;
+    readonly extern: HeapType;
+    readonly any: HeapType;
+    readonly eq: HeapType;
+    readonly i31: HeapType;
+    readonly struct: HeapType;
+    readonly array: HeapType;
+    readonly string: HeapType;
+    readonly none: HeapType;
+    readonly noextern: HeapType;
+    readonly nofunc: HeapType;
+    readonly exn: HeapType;
+    readonly noexn: HeapType;
+  };
 
-  const i32: Type;
-  const i64: Type;
-  const f32: Type;
-  const f64: Type;
-  const v128: Type;
+  type PackedType = number;
 
-  const funcref: Type;
-  const externref: Type;
-  const anyref: Type;
-  const eqref: Type;
-  const i31ref: Type;
-  const structref: Type;
-  const arrayref: Type;
-  const stringref: Type;
-  const nullref: Type;
-  const nullexternref: Type;
-  const nullfuncref: Type;
-
-  const ext: HeapType;
-  const func: HeapType;
-  const any: HeapType;
-  const eq: HeapType;
-  const i31: HeapType;
-  const struct: HeapType;
-  const array: HeapType;
-  const string: HeapType;
-  const noext: HeapType;
-  const nofunc: HeapType;
-
-  const i8: PackedType;
-  const i16: PackedType;
-  const notPacked: PackedType;
+  const PackedType: {
+    readonly notPacked: PackedType;
+    readonly i8: PackedType;
+    readonly i16: PackedType;
+  };
 
   function createType(types: readonly Type[]): Type;
   function expandType(type: Type): Type[];
   function getTypeFromHeapType(heapType: HeapType, nullable: boolean): Type;
   function getHeapType(type: Type): HeapType;
 
-  const enum ExpressionIds {
+  enum ExpressionIds {
     Invalid,
     Nop,
     Block,
@@ -67,7 +78,6 @@ declare namespace binaryen {
     AtomicWait,
     AtomicNotify,
     AtomicFence,
-    Pause,
     SIMDExtract,
     SIMDReplace,
     SIMDShuffle,
@@ -97,10 +107,6 @@ declare namespace binaryen {
     TableSet,
     TableSize,
     TableGrow,
-    TableFill,
-    TableCopy,
-    TableInit,
-    ElemDrop,
     Try,
     TryTable,
     Throw,
@@ -113,28 +119,25 @@ declare namespace binaryen {
     CallRef,
     RefTest,
     RefCast,
-    RefGetDesc,
     BrOn,
     StructNew,
     StructGet,
     StructSet,
-    StructRMW,
-    StructCmpxchg,
+    StructWait,
+    WaitqueueNew,
+    WaitqueueNotify,
+    Publish,
     ArrayNew,
     ArrayNewData,
     ArrayNewElem,
     ArrayNewFixed,
     ArrayGet,
     ArraySet,
-    ArrayLoad,
-    ArrayStore,
     ArrayLen,
     ArrayCopy,
     ArrayFill,
     ArrayInitData,
     ArrayInitElem,
-    ArrayRMW,
-    ArrayCmpxchg,
     RefAs,
     StringNew,
     StringConst,
@@ -142,19 +145,8 @@ declare namespace binaryen {
     StringEncode,
     StringConcat,
     StringEq,
-    StringTest,
     StringWTF16Get,
-    StringSliceWTF,
-    ContNew,
-    ContBind,
-    Suspend,
-    Resume,
-    ResumeThrow,
-    StackSwitch,
-    StructWait,
-    StructNotify,
-    WideIntAddSub,
-    WideIntMul
+    StringSliceWTF
   }
 
   const InvalidId: ExpressionIds;
@@ -177,7 +169,6 @@ declare namespace binaryen {
   const AtomicWaitId: ExpressionIds;
   const AtomicNotifyId: ExpressionIds;
   const AtomicFenceId: ExpressionIds;
-  const PauseId: ExpressionIds;
   const SIMDExtractId: ExpressionIds;
   const SIMDReplaceId: ExpressionIds;
   const SIMDShuffleId: ExpressionIds;
@@ -207,10 +198,6 @@ declare namespace binaryen {
   const TableSetId: ExpressionIds;
   const TableSizeId: ExpressionIds;
   const TableGrowId: ExpressionIds;
-  const TableFillId: ExpressionIds;
-  const TableCopyId: ExpressionIds;
-  const TableInitId: ExpressionIds;
-  const ElemDropId: ExpressionIds;
   const TryId: ExpressionIds;
   const TryTableId: ExpressionIds;
   const ThrowId: ExpressionIds;
@@ -223,28 +210,25 @@ declare namespace binaryen {
   const CallRefId: ExpressionIds;
   const RefTestId: ExpressionIds;
   const RefCastId: ExpressionIds;
-  const RefGetDescId: ExpressionIds;
   const BrOnId: ExpressionIds;
   const StructNewId: ExpressionIds;
   const StructGetId: ExpressionIds;
   const StructSetId: ExpressionIds;
-  const StructRMWId: ExpressionIds;
-  const StructCmpxchgId: ExpressionIds;
+  const StructWaitId: ExpressionIds;
+  const WaitqueueNewId: ExpressionIds;
+  const WaitqueueNotifyId: ExpressionIds;
+  const PublishId: ExpressionIds;
   const ArrayNewId: ExpressionIds;
   const ArrayNewDataId: ExpressionIds;
   const ArrayNewElemId: ExpressionIds;
   const ArrayNewFixedId: ExpressionIds;
   const ArrayGetId: ExpressionIds;
   const ArraySetId: ExpressionIds;
-  const ArrayLoadId: ExpressionIds;
-  const ArrayStoreId: ExpressionIds;
   const ArrayLenId: ExpressionIds;
   const ArrayCopyId: ExpressionIds;
   const ArrayFillId: ExpressionIds;
   const ArrayInitDataId: ExpressionIds;
   const ArrayInitElemId: ExpressionIds;
-  const ArrayRMWId: ExpressionIds;
-  const ArrayCmpxchgId: ExpressionIds;
   const RefAsId: ExpressionIds;
   const StringNewId: ExpressionIds;
   const StringConstId: ExpressionIds;
@@ -252,21 +236,10 @@ declare namespace binaryen {
   const StringEncodeId: ExpressionIds;
   const StringConcatId: ExpressionIds;
   const StringEqId: ExpressionIds;
-  const StringTestId: ExpressionIds;
   const StringWTF16GetId: ExpressionIds;
   const StringSliceWTFId: ExpressionIds;
-  const ContNewId: ExpressionIds;
-  const ContBindId: ExpressionIds;
-  const SuspendId: ExpressionIds;
-  const ResumeId: ExpressionIds;
-  const ResumeThrowId: ExpressionIds;
-  const StackSwitchId: ExpressionIds;
-  const StructWaitId: ExpressionIds;
-  const StructNotifyId: ExpressionIds;
-  const WideIntAddSubId: ExpressionIds;
-  const WideIntMulId: ExpressionIds;
 
-  const enum ExternalKinds {
+  enum ExternalKinds {
     Function,
     Table,
     Memory,
@@ -284,42 +257,43 @@ declare namespace binaryen {
 
   const MemoryOrder: {
     readonly unordered: MemoryOrder;
-    readonly seqcst: MemoryOrder;
+    readonly relaxed: MemoryOrder;
     readonly acqrel: MemoryOrder;
+    readonly seqcst: MemoryOrder;
   };
 
   enum Features {
-    MVP                  = 0,
-    Atomics              = 1 << 0,
-    MutableGlobals       = 1 << 1,
-    NontrappingFPToInt   = 1 << 2,
-    SIMD128              = 1 << 3,
-    BulkMemory           = 1 << 4,
-    SignExt              = 1 << 5,
-    ExceptionHandling    = 1 << 6,
-    TailCall             = 1 << 7,
-    ReferenceTypes       = 1 << 8,
-    Multivalue           = 1 << 9,
-    GC                   = 1 << 10,
-    Memory64             = 1 << 11,
-    RelaxedSIMD          = 1 << 12,
-    ExtendedConst        = 1 << 13,
-    Strings              = 1 << 14,
-    MultiMemory          = 1 << 15,
-    StackSwitching       = 1 << 16,
-    SharedEverything     = 1 << 17,
-    FP16                 = 1 << 18,
-    BulkMemoryOpt        = 1 << 19,
-    CallIndirectOverlong = 1 << 20,
-    // CustomDescriptors    = 1 << 21, // TODO: CustomDescriptors has no JS getter.
-    RelaxedAtomics       = 1 << 22,
-    Multibyte            = 1 << 24,
-    CustomPageSizes      = 1 << 23,
-    WideArithmetic       = 1 << 25,
-    All                  = (1 << 26) - 1
+    MVP,
+    Atomics,
+    MutableGlobals,
+    NontrappingFPToInt,
+    SIMD128,
+    BulkMemory,
+    SignExt,
+    ExceptionHandling,
+    TailCall,
+    ReferenceTypes,
+    Multivalue,
+    GC,
+    Memory64,
+    RelaxedSIMD,
+    ExtendedConst,
+    Strings,
+    MultiMemory,
+    StackSwitching,
+    SharedEverything,
+    FP16,
+    BulkMemoryOpt,
+    CallIndirectOverlong,
+    AcquireReleaseAtomics,
+    CustomPageSizes,
+    WideArithmetic,
+    CompactImports,
+    RelaxedAtomics,
+    All
   }
 
-  const enum Operations {
+  enum Operations {
     ClzInt32,
     CtzInt32,
     PopcntInt32,
@@ -1155,11 +1129,6 @@ declare namespace binaryen {
   const MulWideSInt64: Operations;
   const MulWideUInt64: Operations;
 
-  const enum ExpressionRunnerFlags {
-    Default,
-    PreserveSideeffects
-  }
-
   type ElementSegmentRef = number;
   type RelooperBlockRef = number;
   type DataSegmentRef = number;
@@ -1177,6 +1146,7 @@ declare namespace binaryen {
     if(condition: ExpressionRef, ifTrue: ExpressionRef, ifFalse?: ExpressionRef): ExpressionRef;
     loop(label: string | null, body: ExpressionRef): ExpressionRef;
     br(label: string, condition?: ExpressionRef, value?: ExpressionRef): ExpressionRef;
+    break: Module["br"];
     br_if(label: string, condition?: ExpressionRef, value?: ExpressionRef): ExpressionRef;
     br_on_null(label: string, value: ExpressionRef): ExpressionRef;
     br_on_non_null(label: string, value: ExpressionRef): ExpressionRef;
@@ -1280,7 +1250,7 @@ declare namespace binaryen {
       atomic: {
         load(offset: number, ptr: ExpressionRef, name?: string, order?: MemoryOrder): ExpressionRef;
         load8_u(offset: number, ptr: ExpressionRef, name?: string, order?: MemoryOrder): ExpressionRef;
-        load16_u(offset: number, ptr: ExpressionRef, name?: string, order?: MemoryOrder): ExpressionRef;
+        load16_u(offset: number, ptr: ExpressionRef, name?: string): ExpressionRef;
         store(offset: number, ptr: ExpressionRef, value: ExpressionRef, name?: string, order?: MemoryOrder): ExpressionRef;
         store8(offset: number, ptr: ExpressionRef, value: ExpressionRef, name?: string, order?: MemoryOrder): ExpressionRef;
         store16(offset: number, ptr: ExpressionRef, value: ExpressionRef, name?: string, order?: MemoryOrder): ExpressionRef;
@@ -1326,7 +1296,7 @@ declare namespace binaryen {
       store8(offset: number, align: number, ptr: ExpressionRef, value: ExpressionRef, name?: string): ExpressionRef;
       store16(offset: number, align: number, ptr: ExpressionRef, value: ExpressionRef, name?: string): ExpressionRef;
       store32(offset: number, align: number, ptr: ExpressionRef, value: ExpressionRef, name?: string): ExpressionRef;
-      const(lowOrBigInt: number | bigint, high?: number): ExpressionRef;
+      const(value: number | bigint): ExpressionRef;
       clz(value: ExpressionRef): ExpressionRef;
       ctz(value: ExpressionRef): ExpressionRef;
       popcnt(value: ExpressionRef): ExpressionRef;
@@ -1471,7 +1441,7 @@ declare namespace binaryen {
       load(offset: number, align: number, ptr: ExpressionRef, name?: string): ExpressionRef;
       store(offset: number, align: number, ptr: ExpressionRef, value: ExpressionRef, name?: string): ExpressionRef;
       const(value: number): ExpressionRef;
-      const_bits(lowOrBigInt: number | bigint, high?: number): ExpressionRef;
+      const_bits(value: number | bigint): ExpressionRef;
       neg(value: ExpressionRef): ExpressionRef;
       abs(value: ExpressionRef): ExpressionRef;
       ceil(value: ExpressionRef): ExpressionRef;
@@ -1568,7 +1538,6 @@ declare namespace binaryen {
       sub(left: ExpressionRef, right: ExpressionRef): ExpressionRef;
       sub_saturate_s(left: ExpressionRef, right: ExpressionRef): ExpressionRef;
       sub_saturate_u(left: ExpressionRef, right: ExpressionRef): ExpressionRef;
-      mul(left: ExpressionRef, right: ExpressionRef): ExpressionRef;
       min_s(left: ExpressionRef, right: ExpressionRef): ExpressionRef;
       min_u(left: ExpressionRef, right: ExpressionRef): ExpressionRef;
       max_s(left: ExpressionRef, right: ExpressionRef): ExpressionRef;
@@ -1781,10 +1750,10 @@ declare namespace binaryen {
       pop(): ExpressionRef;
     };
     ref: {
-      null(type: Type): ExpressionRef;
+      null(heapType: HeapType): ExpressionRef;
       is_null(value: ExpressionRef): ExpressionRef;
       as_non_null(value: ExpressionRef): ExpressionRef;
-      func(name: string, type: Type): ExpressionRef;
+      func(name: string, heapType: HeapType): ExpressionRef;
       i31(value: ExpressionRef): ExpressionRef;
       eq(left: ExpressionRef, right: ExpressionRef): ExpressionRef;
       test(value: ExpressionRef, castType: Type): ExpressionRef;
@@ -1795,25 +1764,41 @@ declare namespace binaryen {
       get_u(i31: ExpressionRef): ExpressionRef;
     }
     atomic: {
-      fence(): ExpressionRef;
+      fence(order?: MemoryOrder): ExpressionRef;
     };
     tuple: {
-      make(elements: readonly ExportRef[]): ExpressionRef;
+      make(elements: readonly ExpressionRef[]): ExpressionRef;
       extract(tuple: ExpressionRef, index: number): ExpressionRef;
     };
-    struct: {
-      new: (operands: readonly ExpressionRef[], type: Type) => ExpressionRef;
-      new_default(type: Type): ExpressionRef;
-      get(index: number, ref: ExpressionRef, type: Type, signed: boolean): ExpressionRef;
-      set(index: number, ref: ExpressionRef, value: ExpressionRef): ExpressionRef;
+    any: {
+      convert_extern(): Operations;
     };
+    extern: {
+      convert_any(): Operations;
+    };
+    struct: {
+      new: (operands: readonly ExpressionRef[], heapType: HeapType) => ExpressionRef;
+      new_default(heapType: HeapType): ExpressionRef;
+      get(index: number, ref: ExpressionRef, type: Type): ExpressionRef;
+      get_s(index: number, ref: ExpressionRef, type: Type): ExpressionRef;
+      get_u(index: number, ref: ExpressionRef, type: Type): ExpressionRef;
+      set(index: number, ref: ExpressionRef, value: ExpressionRef): ExpressionRef;
+      wait(ref: ExpressionRef, index: number, expected: ExpressionRef, timeout: ExpressionRef, waitqueue: ExpressionRef): ExpressionRef;
+    };
+    waitqueue: {
+      new: () => ExpressionRef;
+      notify(waitqueue: ExpressionRef, count: ExpressionRef): ExpressionRef;
+    };
+    publish(ref: ExpressionRef): ExpressionRef;
     array: {
-      new: (type: Type, size: ExpressionRef, init: ExpressionRef) => ExpressionRef;
-      new_default(type: Type, size: ExpressionRef): ExpressionRef;
-      new_fixed(type: Type, values: readonly ExpressionRef[]): ExpressionRef;
-      new_data(type: Type, name: string, offset: ExpressionRef, size: ExpressionRef): ExpressionRef;
-      new_elem(type: Type, name: string, offset: ExpressionRef, size: ExpressionRef): ExpressionRef;
-      get(ref: ExpressionRef, index: ExpressionRef, type: Type, signed: boolean): ExpressionRef;
+      new: (heapType: HeapType, size: ExpressionRef, init: ExpressionRef) => ExpressionRef;
+      new_default(heapType: HeapType, size: ExpressionRef): ExpressionRef;
+      new_fixed(heapType: HeapType, values: readonly ExpressionRef[]): ExpressionRef;
+      new_data(heapType: HeapType, name: string, offset: ExpressionRef, size: ExpressionRef): ExpressionRef;
+      new_elem(heapType: HeapType, name: string, offset: ExpressionRef, size: ExpressionRef): ExpressionRef;
+      get(ref: ExpressionRef, index: ExpressionRef, type: Type): ExpressionRef;
+      get_s(ref: ExpressionRef, index: ExpressionRef, type: Type): ExpressionRef;
+      get_u(ref: ExpressionRef, index: ExpressionRef, type: Type): ExpressionRef;
       set(ref: ExpressionRef, index: ExpressionRef, value: ExpressionRef): ExpressionRef;
       len(ref: ExpressionRef): ExpressionRef;
       fill(ref: ExpressionRef, index: ExpressionRef, value: ExpressionRef, size: ExpressionRef): ExpressionRef;
@@ -1821,30 +1806,23 @@ declare namespace binaryen {
       init_data(name: string, ref: ExpressionRef, index: ExpressionRef, offset: ExpressionRef, size: ExpressionRef): ExpressionRef;
       init_elem(name: string, ref: ExpressionRef, index: ExpressionRef, offset: ExpressionRef, size: ExpressionRef): ExpressionRef;
     };
-    Function: {
-      getName(func: FunctionRef): string;
-      getParams(func: FunctionRef): Type;
-      getResults(func: FunctionRef): Type;
-      getNumVars(func: FunctionRef): number;
-      getVar(func: FunctionRef, index: number): Type;
-      getNumLocals(func: FunctionRef): number;
-      hasLocalName(func: FunctionRef, index: number): boolean;
-      getLocalName(func: FunctionRef, index: number): string;
-      setLocalName(func: ExpressionRef, index: number, name: string): void;
-      getBody(func: FunctionRef): ExpressionRef;
-      setBody(func: FunctionRef, bodyExpr: ExpressionRef): void;
+    string: {
+      const(value: string): ExpressionRef;
     };
     call_ref(target: ExpressionRef, operands: readonly ExpressionRef[], type: Type): ExpressionRef;
     return_call_ref(target: ExpressionRef, operands: readonly ExpressionRef[], type: Type): ExpressionRef;
-    try(name: string, body: ExpressionRef, catchTags: readonly string[], catchBodies: readonly ExpressionRef[], delegateTarget?: string): ExpressionRef;
+    try(name: string | null, body: ExpressionRef, catchTags: readonly string[], catchBodies: readonly ExpressionRef[], delegateTarget?: string): ExpressionRef;
+    try_table(body: ExpressionRef, catches: readonly TryTableCatch[]): ExpressionRef;
     throw(tag: string, operands: readonly ExpressionRef[]): ExpressionRef;
     rethrow(target: string): ExpressionRef;
+    throw_ref(exnref: ExpressionRef): ExpressionRef;
     select(condition: ExpressionRef, ifTrue: ExpressionRef, ifFalse: ExpressionRef): ExpressionRef;
     drop(value: ExpressionRef): ExpressionRef;
     return(value?: ExpressionRef): ExpressionRef;
     nop(): ExpressionRef;
     unreachable(): ExpressionRef;
     addFunction(name: string, params: Type, results: Type, vars: readonly Type[], body: ExpressionRef): FunctionRef;
+    addFunction(name: string, heapType: HeapType, vars: readonly Type[], body: ExpressionRef): FunctionRef;
     getFunction(name: string): FunctionRef;
     removeFunction(name: string): void;
     getNumFunctions(): number;
@@ -1852,13 +1830,13 @@ declare namespace binaryen {
     addGlobal(name: string, type: Type, mutable: boolean, init: ExpressionRef): GlobalRef;
     getGlobal(name: string): GlobalRef;
     removeGlobal(name: string): void;
-    addTable(name: string, initial: number, maximum: number): TableRef;
+    addTable(name: string, initial: number, maximum: number, type?: Type, init?: ExpressionRef | null): TableRef;
     getTable(name: string): TableRef;
     removeTable(name: string): void;
-    addActiveElementSegment(table: string, name: string, funcNames: readonly string[], offset: ExpressionRef): ElementSegmentRef;
+    addActiveElementSegment(table: string, name: string, funcNames: readonly string[], offset?: ExpressionRef): ElementSegmentRef;
     addPassiveElementSegment(name: string, funcNames: readonly string[]): ElementSegmentRef;
     getElementSegment(name: string): ElementSegmentRef;
-    getTableSegments(table: string): string[];
+    getTableSegments(table: TableRef): ElementSegmentRef[];
     removeElementSegment(name: string): void;
     addTag(name: string, params: Type, results: Type): TagRef;
     getTag(name: string): TagRef;
@@ -1877,8 +1855,7 @@ declare namespace binaryen {
     getExport(externalName: string): ExportRef;
     getNumExports(): number;
     getExportByIndex(index: number): ExportRef;
-    setMemory(initial: number, maximum: number, exportName?: string | null, segments?: readonly MemorySegment[] | null, shared?: boolean, memory64?: boolean, internalName?: string): void;
-    getMemorySegmentInfo(name: string): MemorySegmentInfo;
+    setMemory(initial: number, maximum: number, exportName?: string | null, segments?: readonly DataSegment[], shared?: boolean, memory64?: boolean, internalName?: string | null): void;
     getStart(): FunctionRef;
     setStart(start: FunctionRef): void;
     getFeatures(): Features;
@@ -1890,18 +1867,20 @@ declare namespace binaryen {
     getNumTables(): number;
     hasMemory(): boolean;
     getMemoryInfo(name?: string): MemoryInfo;
-    getNumMemorySegments(): number;
+    getNumDataSegments(): number;
     getNumElementSegments(): number;
     getGlobalByIndex(index: number): GlobalRef;
     getTableByIndex(index: number): TableRef;
     getElementSegmentByIndex(index: number): ElementSegmentRef;
     getDataSegment(name: string): DataSegmentRef;
     getDataSegmentByIndex(index: number): DataSegmentRef;
+    getDataSegmentInfo(segment: DataSegmentRef): DataSegmentInfo;
     emitText(): string;
     emitStackIR(): string;
     emitAsmjs(): string;
     validate(): number;
     optimize(): void;
+    updateMaps(): void;
     optimizeFunction(func: string | FunctionRef): void;
     runPasses(passes: readonly string[]): void;
     runPassesOnFunction(func: string | FunctionRef, passes: readonly string[]): void;
@@ -1928,7 +1907,7 @@ declare namespace binaryen {
     getSize(): number;
     setSignatureType(index: number, paramTypes: Type, resultTypes: Type): void;
     setStructType(index: number, fields?: readonly TypeBuilderField[]): void;
-    setArrayType(index: number, elementType: Type, elementPackedType: Type, elementMutable: boolean): void;
+    setArrayType(index: number, elementType: Type, elementPackedType: PackedType, elementMutable: boolean): void;
     getTempHeapType(index: number): HeapType;
     getTempTupleType(types: readonly Type[]): Type;
     getTempRefType(heapType: HeapType, nullable: boolean): Type;
@@ -1938,10 +1917,18 @@ declare namespace binaryen {
     buildAndDispose(): HeapType[];
   }
 
-  interface MemorySegment {
-    offset: ExpressionRef;
-    data: Uint8Array;
-    passive?: boolean;
+  type DataSegment = {
+    name?: string;
+    data: ArrayLike<number>;
+  } & (
+    { passive?: false; offset: ExpressionRef } |
+    { passive: true; offset?: 0 | null }
+  );
+
+  interface TryTableCatch {
+    tag?: string | null;
+    dest: string;
+    ref?: boolean;
   }
 
   interface TableElement {
@@ -1951,13 +1938,14 @@ declare namespace binaryen {
 
   function wrapModule(ptr: number): Module;
 
-  function getExpressionId(expression: ExpressionRef): number;
+  function getExpressionId(expression: ExpressionRef): ExpressionIds;
   function getExpressionType(expression: ExpressionRef): Type;
   function getExpressionInfo(expression: ExpressionRef): ExpressionInfo;
 
-  interface MemorySegmentInfo {
-    offset: ExpressionRef;
-    data: Uint8Array;
+  interface DataSegmentInfo {
+    name: string;
+    offset: number | null;
+    data: ArrayBuffer;
     passive: boolean;
   }
 
@@ -2075,7 +2063,7 @@ declare namespace binaryen {
   }
 
   interface ConstInfo extends ExpressionInfo {
-    value: number | { low: number, high: number } | Array<number>;
+    value: number | bigint | number[];
   }
 
   interface UnaryInfo extends ExpressionInfo {
@@ -2281,13 +2269,28 @@ declare namespace binaryen {
     isSigned: boolean;
   }
 
+  const Function: {
+    getName(func: FunctionRef): string;
+    getType(func: FunctionRef): HeapType;
+    getParams(func: FunctionRef): Type;
+    getResults(func: FunctionRef): Type;
+    getNumVars(func: FunctionRef): number;
+    getVar(func: FunctionRef, index: number): Type;
+    getNumLocals(func: FunctionRef): number;
+    hasLocalName(func: FunctionRef, index: number): boolean;
+    getLocalName(func: FunctionRef, index: number): string;
+    setLocalName(func: FunctionRef, index: number, name: string): void;
+    getBody(func: FunctionRef): ExpressionRef;
+    setBody(func: FunctionRef, bodyExpr: ExpressionRef): void;
+  };
+
   function getFunctionInfo(func: FunctionRef): FunctionInfo;
 
   interface FunctionInfo {
     name: string;
     module: string | null;
     base: string | null;
-    type: Type;
+    type: HeapType;
     params: Type;
     results: Type;
     vars: Type[];
@@ -2320,7 +2323,7 @@ declare namespace binaryen {
   interface ElementSegmentInfo {
     name: string,
     table: string,
-    offset: number,
+    offset: ExpressionRef,
     data: string[]
   }
 
@@ -2342,9 +2345,9 @@ declare namespace binaryen {
     value: string;
   }
 
-  function getSideEffects(expr: ExpressionRef, features: Features): SideEffects;
+  function getSideEffects(expr: ExpressionRef, module: Module): SideEffects;
 
-  const enum SideEffects {
+  enum SideEffects {
     None,
     Branches,
     Calls,
@@ -2361,17 +2364,17 @@ declare namespace binaryen {
     Throws,
     DanglingPop,
     TrapsNeverHappen,
+    Suspends,
     Any
   }
 
   function emitText(expression: ExpressionRef | Module): string;
-  function readBinary(data: Uint8Array): Module;
-  function readBinaryWithFeatures(data: Uint8Array, features: Features): Module;
-  function parseText(text: string): Module;
+  function readBinary(data: Uint8Array, features?: Features): Module;
+  function parseText(text: string, features?: Features): Module;
   function getOptimizeLevel(): number;
-  function setOptimizeLevel(level: number): number;
+  function setOptimizeLevel(level: number): void;
   function getShrinkLevel(): number;
-  function setShrinkLevel(level: number): number;
+  function setShrinkLevel(level: number): void;
   function getDebugInfo(): boolean;
   function setDebugInfo(on: boolean): void;
   function getTrapsNeverHappen(): boolean;
@@ -2406,6 +2409,7 @@ declare namespace binaryen {
 
   class Relooper {
     constructor(module: Module);
+    readonly ptr: number;
     addBlock(expression: ExpressionRef): RelooperBlockRef;
     addBranch(from: RelooperBlockRef, to: RelooperBlockRef, condition: ExpressionRef, code: ExpressionRef): void;
     addBlockWithSwitch(code: ExpressionRef, condition: ExpressionRef): RelooperBlockRef;
@@ -2414,10 +2418,18 @@ declare namespace binaryen {
   }
 
   class ExpressionRunner {
-    constructor(module: Module, flags: ExpressionRunnerFlags, maxDepth: number, maxLoopIterations: number);
+    constructor(module: Module, flags: ExpressionRunner.Flags, maxDepth: number, maxLoopIterations: number);
+    readonly ptr: number;
     setLocalValue(index: number, valueExpr: ExpressionRef): boolean;
     setGlobalValue(name: string, valueExpr: ExpressionRef): boolean;
     runAndDispose(expr: ExpressionRef): ExpressionRef;
+  }
+
+  namespace ExpressionRunner {
+    enum Flags {
+      Default,
+      PreserveSideeffects
+    }
   }
 }
 

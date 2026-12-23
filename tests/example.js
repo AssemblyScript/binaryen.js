@@ -1,18 +1,20 @@
 import binaryen from "../index.js";
 
+const { i32 } = binaryen.Type;
+
 // Create a module with a single function
 var myModule = new binaryen.Module();
 
-myModule.addFunction("add", binaryen.createType([ binaryen.i32, binaryen.i32 ]), binaryen.i32, [ binaryen.i32 ],
+myModule.addFunction("add", binaryen.createType([ i32, i32 ]), i32, [ i32 ],
   myModule.block(null, [
     myModule.local.set(2,
       myModule.i32.add(
-        myModule.local.get(0, binaryen.i32),
-        myModule.local.get(1, binaryen.i32)
+        myModule.local.get(0, i32),
+        myModule.local.get(1, i32)
       )
     ),
     myModule.return(
-      myModule.local.get(2, binaryen.i32)
+      myModule.local.get(2, i32)
     )
   ])
 );

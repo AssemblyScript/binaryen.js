@@ -19,15 +19,15 @@ var stmt = mod.return(expr);
 assert(stmt);
 
 console.log("adding a function");
-var func = mod.addFunction("main", binaryen.none, binaryen.i32, [], stmt);
+var func = mod.addFunction("main", binaryen.Type.none, binaryen.Type.i32, [], stmt);
 assert(func);
 
 console.log("creating a multi-value type");
-var mvtype = binaryen.createType([ binaryen.i32, binaryen.f64 ]);
+var mvtype = binaryen.createType([ binaryen.Type.i32, binaryen.Type.f64 ]);
 assert(mvtype);
 
 console.log("adding a function import");
-mod.addFunctionImport("func", "env", "func", mvtype, binaryen.i32);
+mod.addFunctionImport("func", "env", "func", mvtype, binaryen.Type.i32);
 
 console.log("adding a function export");
 mod.addFunctionExport("main", "main");
